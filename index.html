@@ -31,27 +31,32 @@ p.nota{max-width:420px;text-align:center;font-size:13px;opacity:.75;margin:18px 
     <a class="btn" href="https://wa.me/393382945175">WhatsApp</a>
     <a class="btn" href="mailto:jacopo.ranzani@gmail.com">Mail</a>
   </div>
-  <a class="btn" id="salva-img" href="biglietto.png?v=2" download="Biglietto Jacopo Ranzani.png">Salva il biglietto nelle Foto</a>
+  <a class="btn" id="salva-img" href="biglietto.png?v=2" download="Biglietto Jacopo Ranzani.png">Salva il biglietto come immagine</a>
 </div>
 <p class="nota">Jacopo Ranzani · Fisioterapista · 338 2945175 · jacopo.ranzani@gmail.com</p>
 <script>
 (function(){
   var b = document.getElementById('salva-img');
+  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   b.addEventListener('click', async function(e){
     e.preventDefault();
     try {
       var r = await fetch('biglietto.png?v=2');
       var blob = await r.blob();
-      var file = new File([blob], 'Biglietto Jacopo Ranzani.png', {type: 'image/png'});
-      if (navigator.canShare && navigator.canShare({files: [file]})) {
-        await navigator.share({files: [file], title: 'Jacopo Ranzani – Fisioterapista'});
-        return;
+      if (ios) {
+        var file = new File([blob], 'Biglietto Jacopo Ranzani.png', {type: 'image/png'});
+        if (navigator.canShare && navigator.canShare({files: [file]})) {
+          await navigator.share({files: [file]});
+          return;
+        }
       }
       var u = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = u; a.download = 'Biglietto Jacopo Ranzani.png';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(u); }, 4000);
+      b.textContent = 'Biglietto salvato ✓';
+      setTimeout(function(){ b.textContent = 'Salva il biglietto come immagine'; }, 3000);
     } catch (err) {
       if (err && err.name === 'AbortError') return;
       window.location.href = 'biglietto.png?v=2';
